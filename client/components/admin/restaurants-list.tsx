@@ -1,8 +1,8 @@
 import { Star, MapPin, MoreVertical, Plus } from "lucide-react";
 import { restaurants } from "@/lib/mock-data";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import api from "@/lib/axios";
+import { toast } from "react-toastify";
 
 type Restaurant = {
   _id: string;
@@ -81,7 +81,7 @@ export default function RestaurantsList() {
 
               <div className="flex items-center gap-2 text-neutral-600">
                 <MapPin size={16} />
-                <span className="text-sm">Restaurant {restaurant.id}</span>
+                <span className="text-sm">Restaurant ({restaurant.country})</span>
               </div>
             </div>
 

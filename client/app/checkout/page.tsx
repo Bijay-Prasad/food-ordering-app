@@ -3,15 +3,23 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Phone, Mail, CreditCard } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { useCart } from "@/lib/cart-context";
 import Header from "@/components/header";
 import api from "@/lib/axios";
 import { useRouter } from "next/navigation";
+import { RootState } from "@/lib/store";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "@/lib/slices/auth-slice";
 
 export default function CheckoutPage() {
+  const { user, isAuthenticated } = useSelector(
+    (state: RootState) => state.auth
+  );
   const router = useRouter();
+  const dispatch = useDispatch();
   const { items, getTotalPrice, clearCart } = useCart();
+  const [country, setCountry] = useState("India");
   const [deliveryInfo, setDeliveryInfo] = useState({
     name: "",
     phone: "",
@@ -25,7 +33,7 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
 
   const subtotal = getTotalPrice();
-  const deliveryFee = items.length > 0 ? 3.99 : 0;
+  const deliveryFee = items.length > 0 ? country === 'India' ? 50 : 3.99 : 0;
   const tax = subtotal * 0.08;
   const total = subtotal + deliveryFee + tax;
 
@@ -43,9 +51,10 @@ export default function CheckoutPage() {
       !deliveryInfo.city ||
       !deliveryInfo.zip
     ) {
-      toast.error("Missing required fields", {
-        description: "Please fill in all required fields to proceed",
-      });
+      // toast.error("Missing required fields", {
+      //   description: "Please fill in all required fields to proceed",
+      // });
+      toast.error("Please fill in all required fields to proceed");
       return;
     }
 
@@ -71,21 +80,26 @@ export default function CheckoutPage() {
       const res = await api.post("/api/orders", payload);
       const order = res.data;
 
-      // toast.success('Order placed successfully!');
-      toast.success("Order placed successfully!", {
-        description: `Order #${Math.floor(
-          Math.random() * 100000
-        )} - Delivering to ${deliveryInfo.address}`,
-      });
+      // toast.success("Order placed successfully!", {
+      //   description: `Order #${Math.floor(
+      //     Math.random() * 100000
+      //   )} - Delivering to ${deliveryInfo.address}`,
+      // });
+      toast.success("Order placed successfully!");
+      toast.success(
+        `Order #${Math.floor(Math.random() * 100000)} - Delivering to ${
+          deliveryInfo.address
+        }`
+      );
       setOrderPlaced(true);
       clearCart();
 
       // optional: redirect to order details page if backend returns id
-      if (order && (order._id || order.id)) {
-        setTimeout(() => router.push(`/orders/${order._id || order.id}`), 1200);
-      } else {
-        setTimeout(() => router.push("/"), 1200);
-      }
+      // if (order && (order._id || order.id)) {
+      //   setTimeout(() => router.push(`/orders/${order._id || order.id}`), 1200);
+      // } else {
+      //   setTimeout(() => router.push("/"), 1200);
+      // }
     } catch (err: any) {
       toast.error(
         err?.response?.data?.message || err.message || "Failed to place order"
@@ -95,10 +109,16 @@ export default function CheckoutPage() {
     }
   };
 
+  const handleLogout = () => {
+    dispatch(logout());
+    toast.success("Logged out successfully");
+    router.push("/login");
+  };
+
   if (items.length === 0 && !orderPlaced) {
     return (
       <main className="min-h-screen bg-white">
-        <Header />
+        <Header user={user ?? undefined} onLogout={handleLogout} />
         <div className="container mx-auto px-4 py-16">
           <div className="text-center">
             <h1 className="text-3xl font-bold mb-4">Your cart is empty</h1>
@@ -132,7 +152,7 @@ export default function CheckoutPage() {
 
   return (
     <main className="min-h-screen bg-white">
-      <Header />
+      <Header user={user ?? undefined} onLogout={handleLogout} />
 
       <div className="container mx-auto px-4 py-8">
         <Link
@@ -321,7 +341,7 @@ export default function CheckoutPage() {
                       {item.name} x{item.quantity}
                     </span>
                     <span className="font-semibold">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      {country === 'India'? "₹" : "$"}{(item.price * item.quantity).toFixed(2)}
                     </span>
                   </div>
                 ))}
@@ -330,21 +350,21 @@ export default function CheckoutPage() {
               <div className="space-y-2 mb-4 pb-4 border-b border-neutral-200">
                 <div className="flex justify-between">
                   <span className="text-neutral-600">Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{country === 'India'? "₹" : "$"}{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-600">Delivery</span>
-                  <span>${deliveryFee.toFixed(2)}</span>
+                  <span>{country === 'India'? "₹" : "$"}{deliveryFee.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-600">Tax</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>{country === 'India'? "₹" : "$"}{tax.toFixed(2)}</span>
                 </div>
               </div>
 
               <div className="flex justify-between font-bold text-lg">
                 <span>Total</span>
-                <span className="text-orange-500">${total.toFixed(2)}</span>
+                <span className="text-orange-500">{country === 'India'? "₹" : "$"}{total.toFixed(2)}</span>
               </div>
             </div>
           </div>

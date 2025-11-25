@@ -1,7 +1,7 @@
 'use client';
 
 import { ShoppingCart } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from 'react-toastify';
 
 interface MenuItemProps {
   countryCode: string;
@@ -18,9 +18,10 @@ interface MenuItemProps {
 export default function MenuItem({ countryCode, item, onAddToCart }: MenuItemProps) {
   // console.log("Rendering MenuItem:", item);
   const handleAddToCart = () => {
-    toast.success(`${item.name} added to cart!`, {
-      description: `$${item.price} - Ready to checkout whenever you are`,
-    });
+    // toast.success(`${item.name} added to cart!`, {
+    //   description: `$${item.price} - Ready to checkout whenever you are`,
+    // });
+    // toast.success(`${item.name} added to cart!`);
     onAddToCart();
   };
 

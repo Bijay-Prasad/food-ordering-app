@@ -6,6 +6,7 @@ interface CartItem {
   id: string;
   restaurantId: string;
   restaurantName: string;
+  country: string;
   name: string;
   price: number;
   quantity: number;

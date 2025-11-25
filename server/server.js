@@ -17,6 +17,9 @@ require('./models/MenuItem');
 require('./models/Order');
 
 // Routes
+app.get('/', (req, res) => {
+    res.send({ status: 'Ok', message: 'FoodHub API is running' });
+})
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/restaurants', require('./routes/restaurantRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));

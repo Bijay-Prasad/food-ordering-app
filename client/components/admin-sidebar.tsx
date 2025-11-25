@@ -18,7 +18,7 @@ export default function AdminSidebar({ activeTab, setActiveTab, sidebarOpen }: A
   ];
 
   return (
-    <aside className={`fixed left-0 top-0 h-screen bg-white border-r border-neutral-200 transition-all duration-300 z-40 pt-20 ${
+    <aside className={`fixed left-0 top-0 h-screen bg-white border-r border-neutral-200 transition-all duration-300 z-30 pt-20 ${
       sidebarOpen ? 'w-64' : 'w-0'
     } overflow-hidden`}>
       <nav className="p-4 space-y-2">
@@ -28,7 +28,7 @@ export default function AdminSidebar({ activeTab, setActiveTab, sidebarOpen }: A
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id as Tab)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all cursor-pointer ${
                 activeTab === item.id
                   ? 'bg-orange-500 text-white'
                   : 'text-neutral-900 hover:bg-neutral-100'

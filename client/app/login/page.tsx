@@ -6,8 +6,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { loginUser, clearError } from "@/lib/slices/auth-slice";
 // import { users } from "@/lib/mock-data";
 import { RootState } from "@/lib/store";
-import { toast } from "sonner";
 import Link from "next/link";
+import { toast } from "react-toastify";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -54,6 +54,10 @@ export default function LoginPage() {
       // );
 
       toast.success(`Welcome back, ${user.name}!`);
+      if(user.role === 'ADMIN'){
+        router.push("/admin");
+        return;
+      }
       router.push("/restaurants");
     } catch (error) {
       console.log("Login error:", error);

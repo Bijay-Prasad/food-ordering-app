@@ -7,12 +7,23 @@ import { restaurants } from "@/lib/mock-data";
 import MenuItem from "@/components/menu-item";
 import { useCart } from "@/lib/cart-context";
 import api from "@/lib/axios";
+import { toast } from "react-toastify";
+import Header from "@/components/header";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/lib/store";
+import { useRouter } from "next/navigation";
+import { logout } from "@/lib/slices/auth-slice";
 
 export default function RestaurantPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { user, isAuthenticated } = useSelector(
+    (state: RootState) => state.auth
+  );
+  const dispatch = useDispatch();
+  const router = useRouter();
   const { id } = use(params);
   const { addItem } = useCart();
   // const restaurant = restaurants.find((r) => r.id === id);
@@ -71,14 +82,27 @@ export default function RestaurantPage({
   }
 
   const handleAddToCart = (item: any) => {
-    addItem({
-      id: item._id || item.id,
-      restaurantId: restaurant._id || restaurant.id,
-      restaurantName: restaurant.name,
-      name: item.name,
-      price: item.price,
-      image: item.image,
-    });
+    try {
+      addItem({
+        id: item._id || item.id,
+        restaurantId: restaurant._id || restaurant.id,
+        restaurantName: restaurant.name,
+        country: restaurant.country,
+        name: item.name,
+        price: item.price,
+        image: item.image,
+      });
+      toast.success(`${item.name} added to cart`);
+    } catch (err) {
+      console.error("Add to cart error:", err);
+      toast.error("Failed to add item to cart");
+    }
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
+    toast.success("Logged out successfully");
+    router.push("/login");
   };
 
   // console.log("Fetched restaurant image:", restaurant.image);s
@@ -86,7 +110,8 @@ export default function RestaurantPage({
   return (
     <main className="min-h-screen bg-white">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-white border-b border-neutral-200">
+      <Header user={user ?? undefined} onLogout={handleLogout} />
+      <div className="sticky top-0 z-40 bg-white">
         <div className="container mx-auto px-4 py-4">
           <Link
             href="/"

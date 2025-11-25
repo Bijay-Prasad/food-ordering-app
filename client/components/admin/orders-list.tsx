@@ -9,7 +9,7 @@ import {
   DollarSign,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 
 type OrderItem = {
   menuItem: {
@@ -98,7 +98,7 @@ export default function OrdersList() {
   if (loading) return <div className="p-6">Loading orders...</div>;
   if (orders.length === 0) return <div className="p-6">No orders found.</div>;
 
-  console.log(orders);
+  // console.log(orders);
 
   return (
     <div>
@@ -154,9 +154,7 @@ export default function OrdersList() {
                             : "bg-yellow-100 text-yellow-800"
                         }`}
                       >
-                        {order.status === "delivered" && (
-                          <CheckCircle size={16} />
-                        )}
+                        {order.status === "delivered" && <CheckCircle size={16} />}
                         {order.status === "in-progress" && <Truck size={16} />}
                         {order.status === "pending" && <Clock size={16} />}
                         {order.status === "cancelled" && <Ban size={16} />}

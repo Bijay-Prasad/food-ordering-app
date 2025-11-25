@@ -10,7 +10,7 @@ import Header from "@/components/header";
 import RestaurantCard from "@/components/restaurant-card";
 import SearchBar from "@/components/search-bar";
 // import { restaurants } from "@/lib/mock-data";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import api from "@/lib/axios";
 
 export default function RestaurantsPage() {
@@ -43,12 +43,14 @@ export default function RestaurantsPage() {
       try {
         setLoading(true);
         const res = await api.get("/api/restaurants");
-        if (mounted) setRestaurants(res.data || []);
+        const list = Array.isArray(res.data) ? res.data : [];
+        if (mounted) setRestaurants(list);
+        // if (mounted) setRestaurants(res.data || []);
       } catch (err: any) {
         toast.error(
           err?.response?.data?.message ||
-            err.message ||
-            "Failed to load restaurants"
+          err.message ||
+          "Failed to load restaurants"
         );
       } finally {
         if (mounted) setLoading(false);
@@ -71,28 +73,57 @@ export default function RestaurantsPage() {
     router.push("/login");
   };
 
+  const search = searchQuery.trim().toLowerCase();
   const filteredRestaurants = restaurants.filter((restaurant) => {
+    const name = (restaurant?.name ?? "").toLowerCase();
+    const menuNames =
+      restaurant?.menu?.map(
+        (item: { name?: string }) => item?.name?.toLowerCase() ?? ""
+      ) ?? [];
+
     const matchesSearch =
-      restaurant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      restaurant.cuisine.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory =
-      selectedCategory === "all" || restaurant.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+      !search ||
+      name.includes(search) ||
+      menuNames.some((menuName: string) => menuName.includes(search));
+
+    const matchesMenuFilter =
+      selectedCategory === "all" ||
+      menuNames.some(
+        (menuName: string) => menuName === selectedCategory.toLowerCase()
+      );
+
+    const matchesCountry =
+      selectedCategory === "all" ||
+      restaurant?.country === selectedCategory;
+
+    return matchesSearch && matchesCountry;
   });
 
+  // console.log("Filtered Restaurants: ", filteredRestaurants);
+
+  // const categories = [
+  //   "all",
+  //   "fast-food",
+  //   "pizza",
+  //   "asian",
+  //   "mexican",
+  //   "dessert",
+  // ];
   const categories = [
     "all",
-    "fast-food",
-    "pizza",
-    "asian",
-    "mexican",
-    "dessert",
+    ...Array.from(
+      new Set(
+        restaurants
+          .map((restaurant) => (restaurant?.country ?? "").trim())
+          .filter(Boolean)
+      )
+    ),
   ];
 
   return (
     <main className="min-h-screen bg-neutral-50">
-      <Header />
-      <header className="bg-white border-b border-neutral-200 sticky top-0 z-50">
+      <Header user={user ?? undefined} onLogout={handleLogout} />
+      {/* <header className="bg-white border-b border-neutral-200 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/restaurants" className="text-2xl font-bold text-primary">
             FoodHub
@@ -114,7 +145,7 @@ export default function RestaurantsPage() {
             </button>
           </div>
         </div>
-      </header>
+      </header> */}
 
       <div className="container mx-auto px-4 py-12">
         {/* Hero Section */}
@@ -139,11 +170,10 @@ export default function RestaurantsPage() {
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-6 py-2 rounded-full font-medium transition-all ${
-                  selectedCategory === category
-                    ? "bg-primary text-white shadow-md"
-                    : "bg-neutral-100 text-neutral-900 hover:bg-neutral-200"
-                }`}
+                className={`px-6 py-2 rounded-full font-medium transition-all ${selectedCategory === category
+                  ? "bg-primary text-white shadow-md"
+                  : "bg-neutral-100 text-neutral-900 hover:bg-neutral-200"
+                  }`}
               >
                 {category.charAt(0).toUpperCase() + category.slice(1)}
               </button>
