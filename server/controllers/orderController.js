@@ -36,9 +36,60 @@ const updatePayment = async (req, res) => {
 const cancelOrder = async (req, res) => {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found' });
-    order.status = 'Cancelled';
+    order.status = 'cancelled';
     await order.save();
     res.json(order);
 };
 
-module.exports = { createOrder, getOrders, updatePayment, cancelOrder };
+const updateOrderStatus = async (req, res) => {
+    try {
+        const { orderId } = req.params;
+        const { status } = req.body;
+
+        const allowed = ["pending", "progressing", "delivered", "cancelled"];
+
+        if (!allowed.includes(status)) {
+            return res.status(400).json({ message: "Invalid status value" });
+        }
+
+        const order = await Order.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({ message: "Order not found" });
+        }
+
+        order.status = status;
+        await order.save();
+
+        return res.status(200).json({
+            message: "Order status updated successfully",
+            order,
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+const deleteOrderByAdmin = async (req, res) => {
+    try {
+        const { orderId } = req.params;
+
+        const order = await Order.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({ message: "Order not found" });
+        }
+
+        await order.deleteOne();
+
+        return res.status(200).json({
+            message: "Order deleted successfully by admin.",
+            orderId,
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+
+module.exports = { createOrder, getOrders, updatePayment, cancelOrder, updateOrderStatus, deleteOrderByAdmin };

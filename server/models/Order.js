@@ -8,7 +8,7 @@ const orderSchema = mongoose.Schema({
             quantity: { type: Number, default: 1 }
         }
     ],
-    status: { type: String, enum: ['pending', 'paid', 'delivered','cancelled'], default: 'pending' },
+    status: { type: String, enum: ['pending', 'progressing', 'delivered','cancelled'], default: 'pending' },
     paymentMethod: { type: String, default: 'cash' },
     country: { type: String }
 }, { timestamps: true });
